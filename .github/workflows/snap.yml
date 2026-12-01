@@ -143,8 +143,8 @@ jobs:
           done
           snap connections xnote | tee out/snap-connections.txt
           tests/snap-smoke.sh 2>&1 | tee out/snap-runtime.log
-          # The CLI has no --version; its usage line proves the helper runs confined.
-          xnote_cb_out=$(xnote.cloud-backup 2>&1 || true)
+          # The CLI has no --version, so it prints its usage line (bare runs a backup); that proves the helper runs confined.
+          xnote_cb_out=$(xnote.cloud-backup --version 2>&1 || true)
           echo "$xnote_cb_out"
           echo "$xnote_cb_out" | grep -q 'usage: xnote-cloud-backup'
 
