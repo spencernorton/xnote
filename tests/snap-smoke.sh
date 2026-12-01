@@ -27,6 +27,11 @@ fail () {
 	[ -f "$WORK/weston.log" ] && sed 's/^/    weston| /' "$WORK/weston.log" >&2
 	exit 1
 }
+diag () {
+	{ echo "--- diag: foreground run"; find "$HOME/snap/xnote/x1" -maxdepth 3 -not -path '*/Downloads*' | head -30
+	  G_MESSAGES_DEBUG=all timeout 20 snap run xnote --new 2>&1 | tail -40; echo "rc=${PIPESTATUS[0]}"
+	  snap run --shell xnote -c 'env | grep -E "WAYLAND|XDG_RUNTIME|XDG_CONFIG|^HOME|SNAP_USER"; ls -la "$XDG_RUNTIME_DIR"' 2>&1 | head -30; } >&2
+}
 ok () { echo "  ok: $*"; }
 wait_for () { for _ in $(seq 1 80); do [ -e "$1" ] && return 0; sleep 0.25; done; return 1; }
 
@@ -39,9 +44,9 @@ ok "headless weston up on $WAYLAND_DISPLAY"
 snap run xnote --version >"$WORK/version.out" 2>&1 || fail "snap run xnote --version failed"
 ok "xnote --version: $(cat "$WORK/version.out")"
 
-SNAPD_DEBUG=1 snap run xnote --new >"$WORK/xnote.out" 2>"$ERR" &
+snap run xnote --new >"$WORK/xnote.out" 2>"$ERR" &
 XNOTE_PID=$!
-wait_for "$DATA/server" || fail "confined xnote never created its server socket"
+wait_for "$DATA/server" || { diag; fail "confined xnote never created its server socket"; }
 sleep 5
 kill -0 "$XNOTE_PID" 2>/dev/null || fail "confined xnote exited during startup"
 ok "confined xnote running on Wayland"
