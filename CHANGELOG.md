@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add a strictly confined `core26` Snap (`xnote`, with the backup helper as `xnote.cloud-backup`), built and smoke-tested on a headless Wayland compositor in CI and attached to GitHub Releases. The scheduled-backup timers and the GNOME Shell placement extension are not part of the Snap. Encrypted-backup passphrase caching needs `snap connect xnote:password-manager-service`.
+
 ## 3.3.4 — 2026-11-24
 
 - Decouple the bottom-right resize grip from **Show toolbar** on undecorated notes and add 8-way edge and corner resize zones (left-button drag) so borderless notes stay resizable even when the floating toolbar is turned off.

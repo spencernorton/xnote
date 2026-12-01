@@ -16,8 +16,13 @@ jobs:
     uses: ./.github/workflows/privacy.yml
     permissions:
       contents: read
+  snap:
+    needs: checks
+    uses: ./.github/workflows/snap.yml
+    permissions:
+      contents: read
   publish:
-    needs: [checks, privacy]
+    needs: [checks, privacy, snap]
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     permissions:
@@ -51,6 +56,16 @@ jobs:
             VERSION=$(dpkg-deb --field "$PACKAGE" Version)
             test "${VERSION%%-*}" = "${RELEASE_TAG#v}"
           done
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: xnote-snap-candidate
+          path: snap-dist
+      - name: Verify the exact Snap tested by CI and add it to the assets
+        run: |
+          (cd snap-dist && sha256sum --check SHA256SUMS.txt)
+          expected="snap-dist/xnote_${RELEASE_TAG#v}_amd64.snap"
+          test -f "$expected"
+          cp "$expected" release-assets/
       - name: Package the exact public source
         run: |
           git archive --format=tar.gz --prefix=source/ HEAD > release-assets/source.tar.gz

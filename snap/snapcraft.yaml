@@ -1,0 +1,87 @@
+name: xnote
+base: core26
+adopt-info: xnote
+grade: stable
+confinement: strict
+title: XNote
+summary: Sticky notes that stay on your desktop
+description: |
+  XNote keeps each note as its own small window on the desktop: sized and
+  coloured on its own, with the first line as its title. Every change is saved
+  as you type, and nothing leaves the machine unless you ask it to.
+
+  The xnote.cloud-backup command makes optional encrypted backups to a local
+  folder or an rclone remote. Scheduled backups and the GNOME Shell placement
+  extension are not part of the Snap.
+license: GPL-3.0-or-later
+website: https://github.com/spencernorton/xnote
+source-code: https://github.com/spencernorton/xnote
+issues: https://github.com/spencernorton/xnote/issues
+contact: https://github.com/spencernorton/xnote/issues
+icon: images/hicolor/scalable/apps/xnote.svg
+
+platforms:
+  amd64:
+
+apps:
+  xnote:
+    command: usr/bin/xnote
+    extensions: [gnome]
+    common-id: tech.norvi.xnote
+    desktop: usr/share/applications/xnote.desktop
+    # The app runs the backup helper itself after edits and from Preferences.
+    plugs:
+      - home
+      - network
+      - password-manager-service
+  cloud-backup:
+    command: usr/bin/xnote-cloud-backup
+    plugs:
+      - home
+      - network
+      - password-manager-service
+
+parts:
+  xnote:
+    plugin: nil
+    source: .
+    build-packages:
+      - build-essential
+      - autoconf
+      - automake
+      - libtool
+      - intltool
+      - gettext
+      - autopoint
+      - pkg-config
+      - autoconf-archive
+      - libgtk-4-dev
+      - libadwaita-1-dev
+      - libgtksourceview-5-dev
+      - libglib2.0-dev
+      - libpango1.0-dev
+      - libgdk-pixbuf-2.0-dev
+      - curl
+      - ca-certificates
+    stage-packages:
+      - libgtksourceview-5-0
+      - rclone
+      - rsync
+      - libsecret-tools
+      - ca-certificates
+    override-build: |
+      set -eu
+      version=$(sed -n 's/^AC_INIT(\[XNote\],\[\([^]]*\)\],.*/\1/p' configure.ac)
+      test -n "$version"
+      craftctl set version="$version"
+
+      # The backup helper needs the exact checksummed Go that go.mod requires.
+      . ci/install-go-toolchain.sh
+      NOCONFIGURE=1 ./autogen.sh
+      ./configure --prefix=/usr
+      make -j"$(nproc)"
+      make install DESTDIR="$CRAFT_PART_INSTALL"
+
+      # Snap desktop files need an absolute icon path inside the snap.
+      sed -i 's|^Icon=.*|Icon=${SNAP}/usr/share/icons/hicolor/scalable/apps/xnote.svg|' \
+        "$CRAFT_PART_INSTALL/usr/share/applications/xnote.desktop"
