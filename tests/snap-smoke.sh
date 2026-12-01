@@ -7,7 +7,8 @@ set -u
 
 : "${XDG_RUNTIME_DIR:?XDG_RUNTIME_DIR must be the real /run/user/<uid>}"
 unset DISPLAY
-export WAYLAND_DISPLAY=wayland-xnote-snap
+# snapd's wayland plug only allows sockets named wayland-<digits>.
+export WAYLAND_DISPLAY=wayland-42
 export GTK_A11Y=none
 
 WORK="$(mktemp -d)"
