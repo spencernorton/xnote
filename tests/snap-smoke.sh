@@ -19,6 +19,10 @@ trap '[ -n "$XNOTE_PID" ] && kill -9 "$XNOTE_PID" 2>/dev/null; [ -n "$WESTON_PID
 
 fail () {
 	echo "FAIL: $*" >&2
+	{ echo "  alive: $(kill -0 "${XNOTE_PID:-0}" 2>/dev/null && echo yes || echo no)"
+	  find "$HOME/snap/xnote" -maxdepth 4 2>/dev/null | head -40
+	  ls -la "$XDG_RUNTIME_DIR" 2>&1 | head -20
+	  sudo dmesg 2>/dev/null | grep -i 'apparmor.*DENIED' | tail -15; } >&2
 	[ -f "$ERR" ] && sed 's/^/    xnote| /' "$ERR" >&2
 	[ -f "$WORK/weston.log" ] && sed 's/^/    weston| /' "$WORK/weston.log" >&2
 	exit 1
@@ -35,7 +39,7 @@ ok "headless weston up on $WAYLAND_DISPLAY"
 snap run xnote --version >"$WORK/version.out" 2>&1 || fail "snap run xnote --version failed"
 ok "xnote --version: $(cat "$WORK/version.out")"
 
-snap run xnote --new >"$WORK/xnote.out" 2>"$ERR" &
+SNAPD_DEBUG=1 snap run xnote --new >"$WORK/xnote.out" 2>"$ERR" &
 XNOTE_PID=$!
 wait_for "$DATA/server" || fail "confined xnote never created its server socket"
 sleep 5
