@@ -29,9 +29,15 @@ apps:
     extensions: [gnome]
     common-id: tech.norvi.xnote
     desktop: usr/share/applications/xnote.desktop
+    # The app runs the backup helper itself after edits and from Preferences.
+    plugs:
+      - home
+      - network
+      - password-manager-service
   cloud-backup:
     command: usr/bin/xnote-cloud-backup
     plugs:
+      - home
       - network
       - password-manager-service
 
