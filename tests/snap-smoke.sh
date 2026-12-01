@@ -9,7 +9,8 @@ set -u
 unset DISPLAY
 # snapd's wayland plug only allows sockets named wayland-<digits>.
 export WAYLAND_DISPLAY=wayland-42
-export GTK_A11Y=none
+# No portal or GPU in the headless runner: skip the Settings portal and use Cairo.
+export GTK_A11Y=none GDK_DEBUG=no-portals GSK_RENDERER=cairo
 
 WORK="$(mktemp -d)"
 DATA="$HOME/snap/xnote/current/.config/xnote"
