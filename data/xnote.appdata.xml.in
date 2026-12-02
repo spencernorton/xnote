@@ -64,6 +64,9 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="3.3.5" date="2026-12-01">
+      <description><p>Publish XNote as a strictly confined Snap with the backup helper as xnote.cloud-backup.</p></description>
+    </release>
     <release version="3.3.4" date="2026-11-24">
       <description><p>Fix note resizing, hover toolbar and grip handling, per-note font round-tripping, size persistence on quit, synchronous note metadata creation, socket cleanup, and headless CLI startup.</p></description>
     </release>

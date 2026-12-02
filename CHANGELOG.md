@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 3.3.5 — 2026-12-01
 
 - Add a strictly confined `core26` Snap (`xnote`, with the backup helper as `xnote.cloud-backup`), built and smoke-tested on a headless Wayland compositor in CI and attached to GitHub Releases. The scheduled-backup timers and the GNOME Shell placement extension are not part of the Snap. Encrypted-backup passphrase caching needs `snap connect xnote:password-manager-service`.
 
