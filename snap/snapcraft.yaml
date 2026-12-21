@@ -10,9 +10,13 @@ description: |
   coloured on its own, with the first line as its title. Every change is saved
   as you type, and nothing leaves the machine unless you ask it to.
 
+  On GNOME, add the XNote Placement extension and each note reopens where you
+  left it: same position, monitor and workspace. Wayland doesn't let an app
+  place its own windows, so the extension does it from GNOME Shell:
+  https://extensions.gnome.org/extension/11098/xnote-placement/
+
   The xnote.cloud-backup command makes optional encrypted backups to a local
-  folder or an rclone remote. Scheduled backups and the GNOME Shell placement
-  extension are not part of the Snap.
+  folder or an rclone remote. Scheduled backups are not part of the Snap.
 license: GPL-3.0-or-later
 website: https://github.com/spencernorton/xnote
 source-code: https://github.com/spencernorton/xnote
