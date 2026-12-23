@@ -146,33 +146,40 @@ func TestReadLineNoEchoOnTerminal(t *testing.T) {
 		line []byte
 		err  error
 	}
-	done := make(chan result, 1)
-	go func() {
-		line, err := readLineNoEcho()
-		done <- result{line, err}
-	}()
-	for start := time.Now(); ; time.Sleep(time.Millisecond) {
-		if err := termios(syscall.TCGETS, &during); err != nil {
+	enter := func(keys string) result {
+		done := make(chan result, 1)
+		go func() {
+			line, err := readLineNoEcho()
+			done <- result{line, err}
+		}()
+		for start := time.Now(); ; time.Sleep(time.Millisecond) {
+			if err := termios(syscall.TCGETS, &during); err != nil {
+				t.Fatal(err)
+			}
+			if during.Lflag&syscall.ECHO == 0 {
+				break
+			}
+			if time.Since(start) > 5*time.Second {
+				t.Fatal("echo was never turned off")
+			}
+		}
+		if _, err := screen.WriteString(keys); err != nil {
 			t.Fatal(err)
 		}
-		if during.Lflag&syscall.ECHO == 0 {
-			break
-		}
-		if time.Since(start) > 5*time.Second {
-			t.Fatal("echo was never turned off")
+		select {
+		case got := <-done:
+			return got
+		case <-time.After(5 * time.Second):
+			t.Fatal("the line was never returned")
+			return result{}
 		}
 	}
 	// \x7f is Backspace and \b is Ctrl+Backspace: each removes one character.
-	if _, err := screen.WriteString("secrex\x7fet!\b\r"); err != nil {
-		t.Fatal(err)
+	if got := enter("secrex\x7fet!\b\r"); got.err != nil || string(got.line) != "secreet" {
+		t.Fatalf("got %q, %v", got.line, got.err)
 	}
-	select {
-	case got := <-done:
-		if got.err != nil || string(got.line) != "secreet" {
-			t.Fatalf("got %q, %v", got.line, got.err)
-		}
-	case <-time.After(5 * time.Second):
-		t.Fatal("the line was never returned")
+	if got := enter("\x04"); got.err == nil { // Ctrl+D
+		t.Fatalf("Ctrl+D returned %q and no error", got.line)
 	}
 
 	if err := termios(syscall.TCGETS, &after); err != nil || after != before {

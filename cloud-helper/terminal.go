@@ -58,8 +58,9 @@ func readLineNoEcho() ([]byte, error) {
 
 // readHidden reads one line from the terminal with echo off, then restores mode.
 //
-// It does what golang.org/x/term did here. Two ioctls are not worth vendoring
-// that module and the 225,000 lines of golang.org/x/sys it needs.
+// It does what golang.org/x/term did here, but Ctrl+D ends it with an error. Two
+// ioctls are not worth vendoring that module and the 225,000 lines of
+// golang.org/x/sys it needs.
 func readHidden(mode syscall.Termios) ([]byte, error) {
 	quiet := mode
 	quiet.Lflag = quiet.Lflag&^syscall.ECHO | syscall.ICANON | syscall.ISIG
