@@ -70,7 +70,7 @@ require("GOTOOLCHAIN=local" in read("Makefile.am"),
         "Go builds must reject older local toolchains instead of downloading one")
 require("GOPROXY=off" in read("Makefile.am"),
         "Go builds must remain offline")
-for module in ("crypto", "sys", "term"):
+for module in ("crypto", "sys"):
     module_root = ROOT / "cloud-helper/vendor/golang.org/x" / module
     require((module_root / "LICENSE").is_file(),
             f"vendored golang.org/x/{module} must retain LICENSE")

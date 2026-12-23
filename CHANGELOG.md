@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Read the backup passphrase with Go's standard library and drop the bundled `golang.org/x/term` module with the parts of `golang.org/x/sys` that only it needed. Ctrl+D at the passphrase prompt now stops the helper with an error instead of being ignored.
+
 ## 3.3.5 — 2026-12-01
 
 - Add a strictly confined `core26` Snap (`xnote`, with the backup helper as `xnote.cloud-backup`), built and smoke-tested on a headless Wayland compositor in CI and attached to GitHub Releases. The scheduled-backup timers and the GNOME Shell placement extension are not part of the Snap. Encrypted-backup passphrase caching needs `snap connect xnote:password-manager-service`.

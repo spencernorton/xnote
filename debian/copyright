@@ -23,7 +23,6 @@ License: CC0-1.0
 
 Files: cloud-helper/vendor/golang.org/x/crypto/*
        cloud-helper/vendor/golang.org/x/sys/*
-       cloud-helper/vendor/golang.org/x/term/*
 Copyright: 2009 The Go Authors
 License: BSD-3-Clause
 

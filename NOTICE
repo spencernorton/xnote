@@ -21,8 +21,8 @@ The BinReloc implementation in src/prefix.c and src/prefix.h is distributed
 under the GNU Lesser General Public License, version 3 or any later version.
 Its license text is in src/COPYING.LESSER.
 
-The optional backup helper uses golang.org/x/crypto, golang.org/x/sys, and
-golang.org/x/term. Those packages are copyright The Go Authors and distributed
+The optional backup helper uses golang.org/x/crypto and golang.org/x/sys.
+Those packages are copyright The Go Authors and distributed
 under the BSD 3-Clause License. The included vendored copies retain their
 LICENSE and PATENTS files and match the checksummed versions identified by
 cloud-helper/go.mod and cloud-helper/go.sum, so source and Debian builds do not
